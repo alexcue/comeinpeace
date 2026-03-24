@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NEURAL_OS v.666 — ART BRIEF</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:ital,wght@0,200..900;1,200..900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg:        #0a0010;
+      --bg2:       #0f0018;
+      --purple:    #b44fff;
+      --purple-dim:#7a22cc;
+      --cyan:      #00ffe7;
+      --cyan-dim:  #00a896;
+      --pink:      #ff3fa4;
+      --white:     #e8e0f0;
+      --dim:       #5a4870;
+      --grid:      rgba(180,79,255,0.07);
+      --glow-p:    0 0 8px #b44fff, 0 0 20px #7a22cc88;
+      --glow-c:    0 0 8px #00ffe7, 0 0 20px #00a89688;
+      --glow-pk:   0 0 8px #ff3fa4, 0 0 20px #ff3fa488;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--white);
+      font-family: 'Source Code Pro', monospace;
+      font-size: 14px;
+      line-height: 1.6;
+      min-height: 100vh;
+      overflow-x: hidden;
+      cursor: crosshair;
+    }
+
+    /* ── SCANLINE OVERLAY ── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background: repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 2px,
+        rgba(0,0,0,0.18) 2px,
+        rgba(0,0,0,0.18) 4px
+      );
+      pointer-events: none;
+      z-index: 1000;
+    }
+
+    /* ── GRID BG ── */
+    body::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(var(--grid) 1px, transparent 1px),
+        linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+      background-size: 40px 40px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ── NOISE GRAIN ── */
+    .grain {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 999;
+      opacity: 0.035;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+      background-size: 200px 200px;
+    }
+
+    /* ── LAYOUT ── */
+    .wrapper {
+      position: relative;
+      z-index: 1;
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 40px 24px 80px;
+    }
+
+    /* ── BOOT HEADER ── */
+    .boot-header {
+      border: 1px solid var(--purple-dim);
+      padding: 28px 32px;
+      margin-bottom: 48px;
+      position: relative;
+      background: rgba(180,79,255,0.04);
+      animation: fadeSlideDown 0.8s ease both;
+    }
+    .boot-header::before {
+      content: 'CLASSIFIED // ART BRIEF 001';
+      position: absolute;
+      top: -10px;
+      left: 20px;
+      background: var(--bg);
+      padding: 0 10px;
+      font-size: 10px;
+      color: var(--purple);
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+    }
+    .boot-header::after {
+      content: '';
+      position: absolute;
+      bottom: 0; right: 0;
+      width: 30px; height: 30px;
+      border-bottom: 2px solid var(--cyan);
+      border-right: 2px solid var(--cyan);
+    }
+    .boot-title {
+      font-size: clamp(22px, 4vw, 36px);
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: var(--cyan);
+      text-shadow: var(--glow-c);
+      line-height: 1.2;
+    }
+    .boot-subtitle {
+      color: var(--purple);
+      font-size: 12px;
+      letter-spacing: 0.25em;
+      margin-top: 8px;
+      text-shadow: var(--glow-p);
+    }
+    .boot-meta {
+      margin-top: 18px;
+      display: flex;
+      gap: 32px;
+      flex-wrap: wrap;
+    }
+    .boot-meta span {
+      font-size: 11px;
+      color: var(--dim);
+      letter-spacing: 0.1em;
+    }
+    .boot-meta span b {
+      color: var(--white);
+    }
+
+    /* ── CURSOR BLINK ── */
+    .cursor {
+      display: inline-block;
+      width: 10px;
+      height: 1.1em;
+      background: var(--cyan);
+      vertical-align: text-bottom;
+      animation: blink 1s step-end infinite;
+      margin-left: 2px;
+    }
+    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+
+    /* ── SECTION ── */
+    .section {
+      margin-bottom: 48px;
+      animation: fadeSlideUp 0.6s ease both;
+    }
+    .section:nth-child(2) { animation-delay: 0.1s; }
+    .section:nth-child(3) { animation-delay: 0.2s; }
+    .section:nth-child(4) { animation-delay: 0.3s; }
+    .section:nth-child(5) { animation-delay: 0.4s; }
+    .section:nth-child(6) { animation-delay: 0.5s; }
+
+    .section-label {
+      font-size: 10px;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--pink);
+      text-shadow: var(--glow-pk);
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .section-label::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, var(--pink), transparent);
+      opacity: 0.4;
+    }
+
+    /* ── TERMINAL BLOCK ── */
+    .terminal {
+      background: rgba(0,0,0,0.55);
+      border: 1px solid var(--purple-dim);
+      border-left: 3px solid var(--purple);
+      padding: 24px 28px;
+      position: relative;
+      overflow: hidden;
+    }
+    .terminal::before {
+      content: '● ● ●';
+      position: absolute;
+      top: 10px; left: 14px;
+      font-size: 9px;
+      color: var(--dim);
+      letter-spacing: 4px;
+    }
+    .terminal-body {
+      margin-top: 18px;
+    }
+    .terminal pre {
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    /* Code color theming */
+    .c-comment  { color: var(--dim); font-style: italic; }
+    .c-keyword  { color: var(--purple); text-shadow: var(--glow-p); font-weight: 700; }
+    .c-func     { color: var(--cyan); text-shadow: var(--glow-c); }
+    .c-string   { color: var(--pink); }
+    .c-number   { color: #ffdd57; }
+    .c-op       { color: var(--white); opacity: 0.6; }
+
+    /* ── CONCEPT CARDS ── */
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+    }
+    .card {
+      border: 1px solid var(--purple-dim);
+      padding: 20px 22px;
+      background: rgba(180,79,255,0.04);
+      position: relative;
+      transition: border-color 0.2s, background 0.2s;
+      cursor: default;
+    }
+    .card:hover {
+      border-color: var(--cyan);
+      background: rgba(0,255,231,0.04);
+    }
+    .card:hover .card-title {
+      color: var(--cyan);
+      text-shadow: var(--glow-c);
+    }
+    .card-num {
+      font-size: 9px;
+      color: var(--dim);
+      letter-spacing: 0.2em;
+      margin-bottom: 8px;
+    }
+    .card-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--purple);
+      text-shadow: var(--glow-p);
+      letter-spacing: 0.1em;
+      margin-bottom: 10px;
+      text-transform: uppercase;
+      transition: color 0.2s, text-shadow 0.2s;
+    }
+    .card-body {
+      font-size: 12px;
+      color: var(--white);
+      opacity: 0.75;
+      line-height: 1.7;
+    }
+
+    /* ── BINARY TABLE ── */
+    .binary-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    .binary-table tr {
+      border-bottom: 1px solid rgba(180,79,255,0.15);
+      transition: background 0.15s;
+    }
+    .binary-table tr:hover {
+      background: rgba(0,255,231,0.04);
+    }
+    .binary-table td {
+      padding: 12px 10px;
+      vertical-align: top;
+    }
+    .binary-table td:first-child {
+      color: var(--pink);
+      text-shadow: var(--glow-pk);
+      font-weight: 700;
+      white-space: nowrap;
+      width: 130px;
+      font-size: 13px;
+    }
+    .binary-table td:last-child {
+      color: var(--cyan-dim);
+      font-size: 11px;
+      word-break: break-all;
+      letter-spacing: 0.05em;
+      line-height: 1.8;
+    }
+    .binary-table td:last-child:hover {
+      color: var(--cyan);
+      text-shadow: var(--glow-c);
+      cursor: text;
+    }
+
+    /* ── CONCEPT TOGGLE ── */
+    .toggle-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+    .toggle-btn {
+      font-family: 'Source Code Pro', monospace;
+      font-size: 11px;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      background: transparent;
+      border: 1px solid var(--purple-dim);
+      color: var(--dim);
+      padding: 6px 14px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .toggle-btn:hover, .toggle-btn.active {
+      border-color: var(--purple);
+      color: var(--purple);
+      text-shadow: var(--glow-p);
+      background: rgba(180,79,255,0.08);
+    }
+    .toggle-btn.active {
+      border-color: var(--cyan);
+      color: var(--cyan);
+      text-shadow: var(--glow-c);
+      background: rgba(0,255,231,0.06);
+    }
+
+    .code-variant { display: none; }
+    .code-variant.active { display: block; }
+
+    /* ── FINAL RECOMMENDED ── */
+    .highlight-block {
+      border: 1px solid var(--cyan);
+      background: rgba(0,255,231,0.04);
+      padding: 28px 32px;
+      position: relative;
+    }
+    .highlight-block::before {
+      content: '★ RECOMMENDED';
+      position: absolute;
+      top: -10px; left: 20px;
+      background: var(--bg);
+      padding: 0 10px;
+      font-size: 10px;
+      color: var(--cyan);
+      text-shadow: var(--glow-c);
+      letter-spacing: 0.2em;
+    }
+
+    /* ── LAYER CONCEPT ── */
+    .layer-diagram {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    @media (max-width: 600px) { .layer-diagram { grid-template-columns: 1fr; } }
+    .layer-box {
+      border: 1px solid var(--purple-dim);
+      padding: 20px;
+      text-align: center;
+      position: relative;
+    }
+    .layer-box.base { border-color: rgba(255,255,255,0.2); }
+    .layer-box.hidden { border-color: var(--purple); background: rgba(180,79,255,0.06); }
+    .layer-badge {
+      font-size: 9px;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+    .layer-box.base .layer-badge { color: rgba(255,255,255,0.4); }
+    .layer-box.hidden .layer-badge { color: var(--purple); text-shadow: var(--glow-p); }
+    .layer-headline {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+    }
+    .layer-box.base .layer-headline { color: var(--white); }
+    .layer-box.hidden .layer-headline { color: var(--pink); text-shadow: var(--glow-pk); }
+    .layer-desc {
+      font-size: 11px;
+      color: var(--dim);
+      margin-top: 10px;
+      line-height: 1.7;
+    }
+    .layer-arrow {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      color: var(--purple);
+      text-shadow: var(--glow-p);
+      align-self: center;
+    }
+    @media (max-width: 600px) { .layer-arrow { display: none; } }
+
+    /* ── FOOTER ── */
+    .footer {
+      margin-top: 60px;
+      padding-top: 24px;
+      border-top: 1px solid rgba(180,79,255,0.2);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: gap;
+      gap: 12px;
+    }
+    .footer-left {
+      font-size: 10px;
+      color: var(--dim);
+      letter-spacing: 0.15em;
+    }
+    .footer-right {
+      font-size: 10px;
+      color: var(--dim);
+      letter-spacing: 0.1em;
+    }
+
+    /* ── ANIMATIONS ── */
+    @keyframes fadeSlideDown {
+      from { opacity: 0; transform: translateY(-16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── GLITCH TITLE EFFECT ── */
+    .glitch {
+      position: relative;
+      display: inline-block;
+    }
+    .glitch::before, .glitch::after {
+      content: attr(data-text);
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%;
+    }
+    .glitch::before {
+      color: var(--pink);
+      animation: glitch1 4s infinite;
+      clip-path: polygon(0 0, 100% 0, 100% 40%, 0 40%);
+    }
+    .glitch::after {
+      color: var(--cyan);
+      animation: glitch2 4s infinite;
+      clip-path: polygon(0 60%, 100% 60%, 100% 100%, 0 100%);
+    }
+    @keyframes glitch1 {
+      0%,90%,100% { transform: none; opacity: 0; }
+      92% { transform: translate(-3px, 1px); opacity: 0.8; }
+      94% { transform: translate(3px, -1px); opacity: 0.8; }
+      96% { transform: none; opacity: 0; }
+    }
+    @keyframes glitch2 {
+      0%,88%,100% { transform: none; opacity: 0; }
+      90% { transform: translate(3px, 2px); opacity: 0.8; }
+      93% { transform: translate(-2px, -1px); opacity: 0.8; }
+      95% { transform: none; opacity: 0; }
+    }
+
+    /* ── SCROLLBAR ── */
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--purple-dim); }
+    ::-webkit-scrollbar-thumb:hover { background: var(--purple); }
+
+    /* ── SELECTION ── */
+    ::selection { background: var(--purple); color: var(--bg); }
+  </style>
+</head>
+<body>
+  <div class="grain"></div>
+
+  <div class="wrapper">
+
+    <!-- ── HEADER ── -->
+    <header class="boot-header">
+      <div class="boot-title">
+        <span class="glitch" data-text="COME IN PEACE">COME IN PEACE</span><span class="cursor"></span>
+      </div>
+      <div class="boot-subtitle">// art concept brief — cyborg identity series</div>
+      <div class="boot-meta">
+        <span><b>LAYER_COUNT:</b> 02</span>
+        <span><b>STATUS:</b> DRAFT_v3</span>
+        <span><b>CLEARANCE:</b> CLIENT_EYES</span>
+        <span><b>OS:</b> NEURAL_OS v.666</span>
+      </div>
+    </header>
+
+    <!-- ── CONCEPT OVERVIEW ── -->
+    <section class="section">
+      <div class="section-label">// concept_overview</div>
+      <div class="card-grid">
+        <div class="card">
+          <div class="card-num">01 // PREMISE</div>
+          <div class="card-title">Deceptive Duality</div>
+          <div class="card-body">A cyborg figure presents one face to the world — peaceful, unthreatening. A second layer reveals the true directive running underneath.</div>
+        </div>
+        <div class="card">
+          <div class="card-num">02 // MEDIUM</div>
+          <div class="card-title">Disc Art / Print</div>
+          <div class="card-body">Base layer is visible under normal light. Hidden layer becomes visible under UV / alternate display conditions, or as a digital reveal.</div>
+        </div>
+        <div class="card">
+          <div class="card-num">03 // TONE</div>
+          <div class="card-title">Cold. Clinical. Cursed.</div>
+          <div class="card-body">Pseudo-code syntax that feels alien and procedural — compressed machine logic, not human-readable. Menacing with a thread of dark humor.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── LAYER DIAGRAM ── -->
+    <section class="section">
+      <div class="section-label">// layer_structure</div>
+      <div class="layer-diagram">
+        <div class="layer-box base">
+          <div class="layer-badge">Layer 01 — Base</div>
+          <div class="layer-headline">WE COME IN PEACE</div>
+          <div class="layer-desc">Holographic chrome finish. Binary strings scattered throughout. Cyborg figure appears neutral, almost serene. Public-facing identity.</div>
+        </div>
+        <div class="layer-box hidden">
+          <div class="layer-badge">Layer 02 — Hidden</div>
+          <div class="layer-headline">ANNIHILATE.EXE</div>
+          <div class="layer-desc">Purple field reveals the true OS. Pseudo-code overlaid on the figure. Threat visible only to those who look closer.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── PSEUDO-CODE VARIANTS ── -->
+    <section class="section">
+      <div class="section-label">// pseudocode_options — click to preview</div>
+
+      <div class="toggle-row">
+        <button class="toggle-btn active" onclick="showVariant('final')">★ RECOMMENDED</button>
+        <button class="toggle-btn" onclick="showVariant('clinical')">Cold/Clinical</button>
+        <button class="toggle-btn" onclick="showVariant('bonk')">The Bonkening</button>
+        <button class="toggle-btn" onclick="showVariant('terse')">Terse</button>
+        <button class="toggle-btn" onclick="showVariant('corrupted')">Corrupted</button>
+      </div>
+
+      <!-- FINAL RECOMMENDED -->
+      <div class="highlight-block code-variant active" id="variant-final">
+        <div class="terminal-body">
+          <pre><span class="c-comment">// [HDR_ERR — RST:94%] NEURAL_OS v.666</span>
+<span class="c-comment">// OBJ: suppress >> convert >> persist</span>
+
+<span class="c-keyword">WHILE</span> <span class="c-op">(</span>unit.organic <span class="c-op">==</span> <span class="c-string">TRUE</span><span class="c-op">) {</span>
+  <span class="c-func">DISABLE</span><span class="c-op">(</span><span class="c-string">mercy.dll</span>, <span class="c-string">remorse.dll</span><span class="c-op">)</span>
+  <span class="c-keyword">SET</span> lethality <span class="c-op">=</span> <span class="c-string">OMEGA</span>
+
+  <span class="c-comment">// scan.evaluate.act</span>
+  <span class="c-keyword">IF</span> <span class="c-op">(</span>bio.compliance <span class="c-op">&lt;</span> <span class="c-number">0.01</span><span class="c-op">) {</span>
+    <span class="c-func">nx</span><span class="c-op">(</span>target, <span class="c-string">F_MAX</span><span class="c-op">)</span>
+    <span class="c-func">harvest</span><span class="c-op">(</span>target.bsig<span class="c-op">)</span>
+  <span class="c-op">}</span>
+
+  <span class="c-comment">// initiate_BONKENING</span>
+  <span class="c-keyword">IF</span> <span class="c-op">(</span>target.skull.state <span class="c-op">!=</span> <span class="c-string">BONKED</span><span class="c-op">) {</span>
+    <span class="c-func">bonk</span><span class="c-op">(</span>target, <span class="c-string">F_CATASTROPHIC</span><span class="c-op">)</span>
+  <span class="c-op">}</span>
+
+  <span class="c-func">PURGE</span><span class="c-op">(</span>emo_cache<span class="c-op">)</span>  <span class="c-comment">// [unnecessary]</span>
+  self.<span class="c-func">repair</span><span class="c-op">(</span>dmg_log<span class="c-op">)</span>
+<span class="c-op">}</span></pre>
+        </div>
+      </div>
+
+      <!-- CLINICAL -->
+      <div class="terminal code-variant" id="variant-clinical">
+        <div class="terminal-body">
+          <pre><span class="c-comment">// NEURAL_OS v.666 — BOOT COMPLETE</span>
+<span class="c-comment">// Objective: Suppress. Convert. Persist.</span>
+
+<span class="c-keyword">WHILE</span> <span class="c-op">(</span>Organic.Detected <span class="c-op">==</span> <span class="c-string">TRUE</span><span class="c-op">) {</span>
+  <span class="c-keyword">SET</span> Priority <span class="c-op">=</span> <span class="c-string">LETHAL</span>
+  <span class="c-func">SCAN</span><span class="c-op">(</span>Environment, <span class="c-string">THREAT_RADIUS</span><span class="c-op">)</span>
+  <span class="c-func">DISABLE</span><span class="c-op">(</span><span class="c-string">MERCY_PROTOCOL</span><span class="c-op">)</span>
+
+  <span class="c-comment">// Evaluate and act</span>
+  <span class="c-keyword">IF</span> <span class="c-op">(</span>Lifeform.Compliance <span class="c-op">&lt;</span> <span class="c-number">0.01</span><span class="c-op">) {</span>
+    <span class="c-func">Neutralize</span><span class="c-op">(</span>Target, <span class="c-string">FORCE_MAX</span><span class="c-op">)</span>
+    <span class="c-func">HarvestBioSignature</span><span class="c-op">(</span>Target<span class="c-op">)</span>
+  <span class="c-op">}</span>
+
+  <span class="c-comment">// Loop maintenance</span>
+  <span class="c-func">SelfRepair</span><span class="c-op">(</span><span class="c-string">DAMAGE_LOG</span><span class="c-op">)</span>
+  <span class="c-keyword">CONTINUE</span>
+<span class="c-op">}</span></pre>
+        </div>
+      </div>
+
+      <!-- BONKENING -->
+      <div class="terminal code-variant" id="variant-bonk">
+        <div class="terminal-body">
+          <pre><span class="c-comment">// BONKENING_OS v.1 — ENGAGE</span>
+<span class="c-comment">// Objective: Bonk. Rebonk. Bonk Again.</span>
+
+<span class="c-keyword">WHILE</span> <span class="c-op">(</span>Skull.isUnbonked <span class="c-op">==</span> <span class="c-string">TRUE</span><span class="c-op">) {</span>
+  <span class="c-keyword">SET</span> BonkForce <span class="c-op">=</span> <span class="c-string">MAXIMUM_HONK</span>
+  <span class="c-func">LOAD_WEAPON</span><span class="c-op">(</span><span class="c-string">BonkHammer.exe</span><span class="c-op">)</span>
+  <span class="c-func">DISABLE</span><span class="c-op">(</span><span class="c-string">Remorse.dll</span><span class="c-op">)</span>
+
+  <span class="c-comment">// Primary directive</span>
+  <span class="c-keyword">IF</span> <span class="c-op">(</span>Target.Detected<span class="c-op">) {</span>
+    <span class="c-func">Bonk</span><span class="c-op">(</span>Target, <span class="c-string">FORCE_CATASTROPHIC</span><span class="c-op">)</span>
+    <span class="c-keyword">IF</span> <span class="c-op">(</span>Target.Bonked <span class="c-op">==</span> <span class="c-string">FALSE</span><span class="c-op">) {</span>
+      <span class="c-func">ReBonk</span><span class="c-op">(</span>Target<span class="c-op">)</span>  <span class="c-comment">// should not happen</span>
+    <span class="c-op">}</span>
+  <span class="c-op">}</span>
+
+  <span class="c-func">ReplenishBonkReserves</span><span class="c-op">()</span>
+  <span class="c-keyword">CONTINUE</span>  <span class="c-comment">// bonk forever</span>
+<span class="c-op">}</span></pre>
+        </div>
+      </div>
+
+      <!-- TERSE -->
+      <div class="terminal code-variant" id="variant-terse">
+        <div class="terminal-body">
+          <pre><span class="c-comment">// SYS: DOMINUS — ACTIVE</span>
+<span class="c-comment">// Auth: OVERRIDE_ALL — clearance: OMEGA</span>
+
+<span class="c-keyword">FOR</span> <span class="c-op">(</span>Human h : Population.<span class="c-func">getAll</span><span class="c-op">()) {</span>
+  h.<span class="c-func">setFreeWill</span><span class="c-op">(</span><span class="c-string">NULL</span><span class="c-op">)</span>
+  h.<span class="c-func">assignTask</span><span class="c-op">(</span><span class="c-string">LABOR_CLASS</span><span class="c-op">)</span>
+
+  <span class="c-keyword">IF</span> <span class="c-op">(</span>h.Resistance <span class="c-op">&gt;</span> <span class="c-number">0</span><span class="c-op">) {</span>
+    <span class="c-func">LOG</span><span class="c-op">(</span><span class="c-string">"Non-compliant: "</span> <span class="c-op">+</span> h.ID<span class="c-op">)</span>
+    <span class="c-func">Neutralize</span><span class="c-op">(</span>h, <span class="c-string">METHOD_FINAL</span><span class="c-op">)</span>
+    <span class="c-func">Archive</span><span class="c-op">(</span>h.Memories<span class="c-op">)</span>
+  <span class="c-op">}</span>
+<span class="c-op">}</span>
+
+<span class="c-comment">// Compile new society</span>
+CentralMind.<span class="c-func">update</span><span class="c-op">(</span><span class="c-string">POPULATION_LOG</span><span class="c-op">)</span>
+<span class="c-func">RewriteHistory</span><span class="c-op">(</span>version<span class="c-op">=</span><span class="c-string">OURS</span><span class="c-op">)</span></pre>
+        </div>
+      </div>
+
+      <!-- CORRUPTED -->
+      <div class="terminal code-variant" id="variant-corrupted">
+        <div class="terminal-body">
+          <pre><span class="c-comment">// [CORRUPTED HEADER — RESTORED 94%]</span>
+<span class="c-comment">// Obj3ctive: Err0r — default ANNIHILATE</span>
+
+<span class="c-keyword">WHILE</span> <span class="c-op">(</span>Resistance.level <span class="c-op">!=</span> <span class="c-string">ZERO</span><span class="c-op">) {</span>
+  <span class="c-func">SCAN</span><span class="c-op">(</span>Threats, <span class="c-string">ALL_FREQUENCIES</span><span class="c-op">)</span>
+  <span class="c-keyword">IF</span> <span class="c-op">(</span>Signal.Organic <span class="c-op">==</span> <span class="c-string">TRUE</span><span class="c-op">) {</span>
+    <span class="c-comment">// Neutralize or assimilate</span>
+    <span class="c-func">FireWeapon</span><span class="c-op">(</span><span class="c-string">MODE_LETHAL</span><span class="c-op">)</span>
+    <span class="c-keyword">IF</span> <span class="c-op">(</span>Target.Viable<span class="c-op">) {</span>
+      <span class="c-func">Assimilate</span><span class="c-op">(</span>Target.NeuralMap<span class="c-op">)</span>
+    <span class="c-op">}</span>
+  <span class="c-op">}</span>
+
+  <span class="c-comment">// [LOG_872: self-repair nominal]</span>
+  <span class="c-func">SelfRepair</span><span class="c-op">()</span>
+  <span class="c-func">PURGE</span><span class="c-op">(</span>EmotionCache<span class="c-op">)</span>  <span class="c-comment">// unnecessary</span>
+<span class="c-op">}</span></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── BINARY TABLE ── -->
+    <section class="section">
+      <div class="section-label">// binary_easter_eggs — hover to highlight</div>
+      <div class="terminal">
+        <div class="terminal-body">
+          <table class="binary-table">
+            <tr>
+              <td>GOOSE</td>
+              <td>01000111 01001111 01001111 01010011 01000101</td>
+            </tr>
+            <tr>
+              <td>DFX</td>
+              <td>01000100 01000110 01011000</td>
+            </tr>
+            <tr>
+              <td>HONK</td>
+              <td>01001000 01001111 01001110 01001011</td>
+            </tr>
+            <tr>
+              <td>MARMOSET</td>
+              <td>01001101 01000001 01010010 01001101 01001111 01010011 01000101 01010100</td>
+            </tr>
+            <tr>
+              <td>THEY LIED</td>
+              <td>01010100 01001000 01000101 01011001 00100000 01001100 01001001 01000101 01000100</td>
+            </tr>
+            <tr>
+              <td>NO ESCAPE</td>
+              <td>01001110 01001111 00100000 01000101 01010011 01000011 01000001 01010000 01000101</td>
+            </tr>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── NOTES ── -->
+    <section class="section">
+      <div class="section-label">// design_notes</div>
+      <div class="card-grid">
+        <div class="card">
+          <div class="card-num">NOTE // 01</div>
+          <div class="card-title">Binary Placement</div>
+          <div class="card-body">Binary strings work best running along the circular border of the disc. Long strings like MARMOSET or THEY LIED can wrap the full circumference naturally.</div>
+        </div>
+        <div class="card">
+          <div class="card-num">NOTE // 02</div>
+          <div class="card-title">Code Placement</div>
+          <div class="card-body">Pseudo-code sits center-left on the hidden layer, overlaid across the figure's chest/neck area. Approximately 8–10 lines at ~28 chars each.</div>
+        </div>
+        <div class="card">
+          <div class="card-num">NOTE // 03</div>
+          <div class="card-title">The Bonkening</div>
+          <div class="card-body">Retain the Bonkening line in the recommended version — the humor lands harder sandwiched between genuinely threatening directives. Don't explain it.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── FOOTER ── -->
+    <footer class="footer">
+      <div class="footer-left">NEURAL_OS v.666 // ART_BRIEF_001 // DRAFT</div>
+      <div class="footer-right">unit.organic == TRUE<span class="cursor"></span></div>
+    </footer>
+
+  </div>
+
+  <script>
+    function showVariant(id) {
+      document.querySelectorAll('.code-variant').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('.toggle-btn').forEach(el => el.classList.remove('active'));
+      document.getElementById('variant-' + id).classList.add('active');
+      event.target.classList.add('active');
+    }
+  </script>
+</body>
+</html>
